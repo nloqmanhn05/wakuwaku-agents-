@@ -17,7 +17,7 @@
 This workspace contains two Google ADK agent setups:
 
 1. **🎭 WakuWaku Companion Web App (`character.py` + `main.py`)**
-   - **Persona:** **Waku** (`companion_agent`) — a witty, sarcastic, super intelligent cat who playfully roasts you *just for fun* while still helping out.
+   - **Persona:** **Waku** (`companion_agent`) a witty, sarcastic, super intelligent cat who playfully roasts you *just for fun* while still helping out.
    - **Built-in Tools:** `get_weather` and `get_current_time` (currently configured for New York).
    - **Interactive UI:** Dark-themed, responsive web interface (`index.html`, `static/style.css`, `static/app.js`) featuring:
      - 💬 Typewriter reply animation
