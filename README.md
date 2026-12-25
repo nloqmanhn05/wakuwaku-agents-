@@ -11,7 +11,6 @@
 </div>
 
 ---
----
 ## Reference: https://codelabs.developers.google.com/companion-adk-beginner/instructions#0
 ---
 ## 🌟 What's Inside
