@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐱✨ WakuWaku — AI Companion & ADK Agents
+# 🐱✨ WakuWaku AI Companion & ADK Agents
 
 **A playful, lightly-roasting cat companion built with Google ADK, FastAPI, and a lip-syncing web UI.**
 
