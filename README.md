@@ -15,6 +15,7 @@
 ## 🌟 What's Inside
 
 This workspace contains two Google ADK agent setups:
+---
 Reference: https://codelabs.developers.google.com/companion-adk-beginner/instructions#0
 
 1. **🎭 WakuWaku Companion Web App (`character.py` + `main.py`)**
