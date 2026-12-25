@@ -12,7 +12,7 @@
 
 ---
 ## Reference: https://codelabs.developers.google.com/companion-adk-beginner/instructions#0
----
+
 ## 🌟 What's Inside
 
 This workspace contains two Google ADK agent setups:
