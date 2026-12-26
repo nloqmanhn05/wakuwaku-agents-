@@ -38,6 +38,8 @@ agents/
 ├── main.py                  # FastAPI + Google ADK Runner server
 ├── character.py             # Waku companion agent (LlmAgent + tools)
 ├── index.html               # Companion web UI
+├── requirements.txt         # Pinned Python dependencies
+├── setup.md                 # Full QA setup & troubleshooting guide
 ├── .gitignore               # Ignores .venv, .env, __pycache__, .adk
 ├── static/
 │   ├── style.css            # Responsive dark-mode styling
@@ -55,27 +57,34 @@ agents/
 
 ## 🚀 Quick Start
 
-### 1. Run the WakuWaku Companion Web App
+> For a fresh laptop setup, prerequisites, `.env` encoding tips, and troubleshooting, see [`setup.md`](setup.md).
 
-From `c:\Users\nloqm\agents`:
+### 1. Install Dependencies
 
 ```powershell
-py -3.14 -m uvicorn main:app --reload
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-Open **http://127.0.0.1:8000** in your browser and start chatting with Waku!
+### 2. Run WakuWaku Companion Web App
 
-### 2. Run the ADK CLI / Dev Web UI (`multi_tool_agent`)
+```powershell
+.\.venv\Scripts\uvicorn.exe main:app --reload --port 8001
+```
 
-From `c:\Users\nloqm\agents`:
+Open **http://127.0.0.1:8001** in your browser and start chatting with Waku!
+
+### 3. Run the ADK CLI / Dev Web UI (`multi_tool_agent`)
 
 ```powershell
 # CLI chat
-adk run multi_tool_agent
+.\.venv\Scripts\adk.exe run multi_tool_agent
 
 # ADK built-in dev UI
-adk web
+.\.venv\Scripts\adk.exe web --port 8000
 ```
+
+Open **http://127.0.0.1:8000** and select **`multi_tool_agent`** (you can run this alongside WakuWaku on port `8001`).
 
 ---
 
