@@ -75,7 +75,7 @@ With `(.venv)` active, install the required packages:
 
 ```bash
 pip install --upgrade pip
-pip install google-adk fastapi uvicorn python-dotenv
+pip install -r requirements.txt
 ```
 
 **QA Verification:** Confirm all imports succeed with zero errors:
@@ -106,7 +106,7 @@ GOOGLE_API_KEY=your_actual_gemini_api_key_here
 >
 > Create `.env` using VS Code / Notepad (saved as **UTF-8**), or run:
 > ```powershell
-> [System.IO.File]::WriteAllText("$PWD\multi_tool_agent\.env", "GOOGLE_GENAI_USE_VERTEXAI=FALSE`nGOOGLE_API_KEY=your_actual_gemini_api_key_here`n", (New-Object System.Text.UTF8Encoding($false)))
+> "GOOGLE_GENAI_USE_VERTEXAI=FALSE", "GOOGLE_API_KEY=your_actual_gemini_api_key_here" | Set-Content multi_tool_agent\.env -Encoding UTF8
 > ```
 
 ---
@@ -136,23 +136,44 @@ Verify both portrait images exist:
 
 From the project root (`agents/`):
 
-```bash
-uvicorn main:app --reload
+```powershell
+# Windows (works even without activating .venv)
+.\.venv\Scripts\uvicorn.exe main:app --reload --port 8001
 ```
 
-Open **http://127.0.0.1:8000** in Chrome or Microsoft Edge.
+```bash
+# macOS / Linux (with .venv activated)
+uvicorn main:app --reload --port 8001
+```
+
+Open **http://127.0.0.1:8001** in Chrome or Microsoft Edge.
 
 ### Option B: ADK CLI / Built-in Dev UI (`multi_tool_agent`)
 
 From the project root (`agents/`):
 
-```bash
+```powershell
 # Terminal chat
-adk run multi_tool_agent
+.\.venv\Scripts\adk.exe run multi_tool_agent
 
 # ADK built-in dev web UI
-adk web
+.\.venv\Scripts\adk.exe web --port 8000
 ```
+
+Open **http://127.0.0.1:8000** and select **`multi_tool_agent`**.
+
+### Option C: Run Both at the Same Time
+
+Open two terminals in `agents/`:
+
+- **Terminal 1 — ADK Web (`http://127.0.0.1:8000`):**
+  ```powershell
+  .\.venv\Scripts\adk.exe web --port 8000
+  ```
+- **Terminal 2 — WakuWaku Companion (`http://127.0.0.1:8001`):**
+  ```powershell
+  .\.venv\Scripts\uvicorn.exe main:app --reload --port 8001
+  ```
 
 > **Note:** Always run `adk run multi_tool_agent` and `adk web` from the **parent folder** (`agents/`), not from inside `multi_tool_agent/`.
 
@@ -176,13 +197,101 @@ Test each item below in the browser at **http://127.0.0.1:8000**:
 
 ## 9. Troubleshooting Common Issues
 
-- **`UnicodeDecodeError` or `SyntaxError: source code string cannot contain null bytes`**:
-  Re-save `.env` and `__init__.py` as **UTF-8 (without BOM)**.
-- **`adk` command not found**:
-  Ensure `.venv` is activated (`(.venv)` in prompt) and `pip install google-adk` completed inside `.venv`.
-- **No sound or mouth doesn't move**:
-  - Make sure the browser tab and system volume are unmuted.
-  - Use **Microsoft Edge** or **Google Chrome** on Windows (local `Microsoft David` voice).
-  - Hard-refresh the page (`Ctrl + Shift + R`) after any JS/CSS changes.
-- **Model error on `/chat`**:
-  Check that `GOOGLE_API_KEY` in `.env` is valid and has quota. If `'gemini-3.5-flash'` is unavailable for your key, update `model=` in `character.py` to `'gemini-2.5-flash'` or `'gemini-flash-latest'`.
+### 9.1 `UnicodeDecodeError` or `SyntaxError: source code string cannot contain null bytes`
+**Cause:** `.env` or `__init__.py` was saved as UTF-16 LE (common when using `>` or `Out-File` in Windows PowerShell).
+
+**How to fix (pick one):**
+
+- **VS Code (easiest):** Open the file, click the encoding label in the bottom-right status bar (shows `UTF-16 LE`), choose **Save with Encoding**, then **UTF-8**.
+- **PowerShell (one line per file):**
+  ```powershell
+  (Get-Content multi_tool_agent\.env) | Set-Content multi_tool_agent\.env -Encoding UTF8
+  (Get-Content multi_tool_agent\__init__.py) | Set-Content multi_tool_agent\__init__.py -Encoding UTF8
+  ```
+
+Then re-run `.\.venv\Scripts\adk.exe run multi_tool_agent` or `.\.venv\Scripts\uvicorn.exe main:app --reload --port 8001`.
+
+---
+
+### 9.2 `adk` or `uvicorn` is not recognized
+**Cause:** Your virtual environment is not activated, or the packages were installed globally in a different Python version.
+
+**How to fix:**
+1. Activate `.venv`:
+   ```powershell
+   # Windows PowerShell
+   .\.venv\Scripts\Activate.ps1
+   ```
+   ```bash
+   # macOS / Linux
+   source .venv/bin/activate
+   ```
+2. Verify `adk.exe` / `uvicorn` lives inside `.venv`:
+   ```powershell
+   # Windows PowerShell
+   Test-Path .\.venv\Scripts\adk.exe
+   ```
+3. If `False`, install inside the active `.venv`:
+   ```bash
+   python -m pip install google-adk fastapi uvicorn python-dotenv
+   ```
+4. If `uvicorn` still isn't on `PATH`, run it as a module:
+   ```bash
+   python -m uvicorn main:app --reload
+   ```
+
+---
+
+### 9.3 `adk run` or `adk web` cannot find the agent
+**Cause:** You are running the command from inside `multi_tool_agent/` instead of the parent `agents/` folder.
+
+**How to fix:**
+1. Navigate back to the parent folder (`agents/`):
+   ```bash
+   cd ..
+   ```
+2. Confirm `multi_tool_agent/` contains `__init__.py`, `agent.py`, and `.env`, and run:
+   ```bash
+   adk run multi_tool_agent
+   ```
+
+---
+
+### 9.4 No voice, delayed voice, or mouth does not open/close
+**Cause:** Remote `Google` TTS voices can stall `utterance.onstart` (which drives the lip-sync animation), browser cache may be serving an older `app.js`, or system/tab audio is muted.
+
+**How to fix:**
+1. Hard-refresh the page (`Ctrl + Shift + R` on Windows, `Cmd + Shift + R` on macOS) so the latest `static/app.js` and `static/style.css` load.
+2. Check that your browser tab and OS audio output are unmuted.
+3. Open Browser DevTools (`F12`) → **Console** and run:
+   ```javascript
+   speechSynthesis.getVoices().map(v => `${v.name} (${v.lang}) local=${v.localService}`)
+   ```
+   Verify a local `en-US` voice (such as `Microsoft David - English (United States)`) is listed.
+4. Confirm both images load with HTTP `200` in DevTools → **Network**:
+   - `/static/images/mouth_closed.jpg`
+   - `/static/images/mouth_open.jpg`
+
+---
+
+### 9.5 `/chat` returns `500` or `"Sorry, something went wrong"`
+**Cause:** Missing/invalid `GOOGLE_API_KEY`, quota limit, or an unavailable model ID.
+
+**How to fix:**
+1. Check the terminal running `uvicorn` for the exact Python traceback.
+2. Verify `.env` is loaded and contains a valid `GOOGLE_API_KEY`:
+   ```bash
+   python -c "from dotenv import load_dotenv; import os; load_dotenv('multi_tool_agent/.env'); print('Key set:', bool(os.getenv('GOOGLE_API_KEY')))"
+   ```
+3. If the error mentions the model name (`gemini-3.5-flash` not found), open `character.py` and change `model='gemini-3.5-flash'` to `model='gemini-2.5-flash'` or `model='gemini-flash-latest'`.
+
+---
+
+### 9.6 Port `8000` is already in use
+**Cause:** Another local server is already bound to port `8000`.
+
+**How to fix:** Run Uvicorn on a different port:
+```bash
+uvicorn main:app --reload --port 8001
+```
+Then open **http://127.0.0.1:8001**.
