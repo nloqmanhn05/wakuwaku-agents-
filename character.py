@@ -82,3 +82,8 @@ root_agent = LlmAgent(
     """,
     tools=[get_weather, get_current_time],
 )
+
+HIGH_TRAFFIC_RESPONSE = (
+    "Sorry, meow—apparently everyone on the internet decided to bother me at the exact same time. "
+    "There is high traffic demand right now, so let's meet again later when I'm slightly less popular."
+)

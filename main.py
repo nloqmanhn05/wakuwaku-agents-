@@ -9,7 +9,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import BaseModel
 
-from character import root_agent
+from character import HIGH_TRAFFIC_RESPONSE, root_agent
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -71,15 +71,21 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     )
 
     final_text = ""
-    async for event in runner.run_async(
-        user_id=USER_ID,
-        session_id=payload.session_id,
-        new_message=user_content,
-    ):
-        if event.is_final_response() and event.content and event.content.parts:
-            parts = [p.text for p in event.content.parts if p.text]
-            if parts:
-                final_text = "".join(parts)
+    try:
+        async for event in runner.run_async(
+            user_id=USER_ID,
+            session_id=payload.session_id,
+            new_message=user_content,
+        ):
+            if event.is_final_response() and event.content and event.content.parts:
+                parts = [p.text for p in event.content.parts if p.text]
+                if parts:
+                    final_text = "".join(parts)
+    except Exception as exc:
+        err_text = str(exc).lower()
+        if getattr(exc, "code", None) == 503 or "503" in err_text or "unavailable" in err_text or "high demand" in err_text:
+            return ChatResponse(response=HIGH_TRAFFIC_RESPONSE)
+        raise
 
     if not final_text:
         final_text = "Meow... I didn't catch that! Try asking me again."
