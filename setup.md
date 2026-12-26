@@ -23,7 +23,7 @@ Run the following checks in your terminal (**PowerShell** on Windows, **Terminal
 ## 2. Clone the Repository
 
 ```bash
-git clone <YOUR_REPO_URL>
+git clone https://github.com/nloqmanhn05/wakuwaku-agents-
 cd agents
 ```
 
