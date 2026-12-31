@@ -40,7 +40,7 @@ agents/
 ├── index.html               # Companion web UI
 ├── requirements.txt         # Pinned Python dependencies
 ├── setup.md                 # Full QA setup & troubleshooting guide
-├── .gitignore               # Ignores .venv, .env, __pycache__, .adk
+├── .gitignore              
 ├── static/
 │   ├── style.css            # Responsive dark-mode styling
 │   ├── app.js               # Chat fetch, typewriter, TTS & lip-sync
